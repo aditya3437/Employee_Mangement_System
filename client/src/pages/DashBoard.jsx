@@ -1,0 +1,37 @@
+import React, { useEffect } from 'react'
+import {useState} from 'react'
+import { dummyEmployeeDashboardData } from '../assets/assets/assets/'
+import Loading from '../components/Loading'
+import EmployeeDashboard from '../components/EmployeeDashboard'
+import AdminDashboard from '../components/AdminDashboard'
+
+const DashBoard = () => {
+  const [data, setData] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(()=>{
+    setData(dummyEmployeeDashboardData)
+    setTimeout(() => {
+      setLoading(false)
+    }, 1000)
+  }, [])
+
+  if(loading) return <Loading />
+  if(!data) return <p className="text-center text-slate-500 py-12">Failed to load dashboard data.</p>
+
+  if(data.role === 'ADMIN') {
+    return <AdminDashboard data={data} />
+  }
+  else{
+    return <EmployeeDashboard data={data} />
+  }
+    
+
+  return (
+    <div>
+      <h1>DashBoard</h1>
+    </div>
+  )
+}
+
+export default DashBoard
