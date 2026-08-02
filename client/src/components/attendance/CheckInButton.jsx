@@ -1,15 +1,21 @@
 import { Loader2Icon, LogInIcon, LogOutIcon } from 'lucide-react'
 import React, { useState } from 'react'
+import toast from 'react-hot-toast'
+import { apiRequest } from '../../lib/api'
 
 const CheckInButton = ({ todayRecord, onAction }) => {
   const [loading, setLoading] = useState(false)
 
   const handleAttendance = async () => {
     setLoading(true)
-    setTimeout(() => {
+    try {
+      await apiRequest('/attendance', { method: 'POST' })
+      await onAction()
+    } catch (error) {
+      toast.error(error.message)
+    } finally {
       setLoading(false)
-      onAction()
-    }, 1000);
+    }
   }
 
   if (todayRecord?.checkOut) {
@@ -23,7 +29,7 @@ const CheckInButton = ({ todayRecord, onAction }) => {
     )
   }
 
-  const isCheckedIn = !!todayRecord?.isCheckedIn;
+  const isCheckedIn = !!todayRecord?.checkIn && !todayRecord?.checkOut;
 
   return (
     <div className='absolute bottom-4 right-4 z-10'>

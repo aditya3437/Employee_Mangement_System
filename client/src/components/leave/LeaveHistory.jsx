@@ -2,15 +2,15 @@ import React, { useState } from 'react'
 import { CheckIcon, XIcon } from 'lucide-react'
 
 const typeStyles = {
-  ANNUAL: "bg-indigo-50 text-indigo-600",
-  CASUAL: "bg-slate-100 text-slate-600",
-  SICK: "bg-rose-50 text-rose-600",
+  Annual: "bg-indigo-50 text-indigo-600",
+  Casual: "bg-slate-100 text-slate-600",
+  Sick: "bg-rose-50 text-rose-600",
 }
 
 const statusStyles = {
-  APPROVED: "bg-emerald-50 text-emerald-600",
-  REJECTED: "bg-rose-50 text-rose-600",
-  PENDING: "bg-amber-50 text-amber-600",
+  Approved: "bg-emerald-50 text-emerald-600",
+  Rejected: "bg-rose-50 text-rose-600",
+  Pending: "bg-amber-50 text-amber-600",
 }
 
 const formatDate = (dateStr) => {
@@ -67,7 +67,7 @@ const LeaveHistory = ({ leaves, isAdmin, onUpdate }) => {
                 >
                   {isAdmin && (
                     <td className="px-5 py-4 font-medium text-slate-900 whitespace-nowrap">
-                      {leave.employee?.name || "-"}
+                      {leave.employee?.name || leave.employeeName || "-"}
                     </td>
                   )}
                   <td className="px-5 py-4 whitespace-nowrap">
@@ -96,18 +96,18 @@ const LeaveHistory = ({ leaves, isAdmin, onUpdate }) => {
                   </td>
                   {isAdmin && (
                     <td className="px-5 py-4">
-                      {leave.status === "PENDING" ? (
+                      {leave.status === "Pending" ? (
                         <div className="flex items-center justify-center gap-2">
                           <button
                             disabled={processing === leave._id}
-                            onClick={() => handleStatusUpdate(leave._id, "APPROVED")}
+                            onClick={() => handleStatusUpdate(leave._id, "Approved")}
                             className="w-7 h-7 flex items-center justify-center rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-100 disabled:opacity-50 transition-colors"
                           >
                             <CheckIcon size={14} />
                           </button>
                           <button
                             disabled={processing === leave._id}
-                            onClick={() => handleStatusUpdate(leave._id, "REJECTED")}
+                            onClick={() => handleStatusUpdate(leave._id, "Rejected")}
                             className="w-7 h-7 flex items-center justify-center rounded-full bg-rose-50 text-rose-600 hover:bg-rose-100 disabled:opacity-50 transition-colors"
                           >
                             <XIcon size={14} />

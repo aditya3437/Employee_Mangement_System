@@ -1,5 +1,6 @@
 import { Plus, X } from 'lucide-react'
 import React, { useState } from 'react'
+import { apiRequest } from '../../lib/api';
 
 const GenerarePaySlip = ({ employees = [], onSuccess }) => {
   const [isOpen, setIsOpen] = useState(false)
@@ -63,22 +64,12 @@ const GenerarePaySlip = ({ employees = [], onSuccess }) => {
 
     setLoading(true);
     try {
-      // TODO: replace with real API call, e.g.
-      // await api.post('/payslips', { employeeId, month, year, basicSalary, allowances, deductions, netSalary })
-      const newPayslip = {
-        _id: Date.now().toString(),
-        employeeId: employee?._id,
-        employee,
-        month,
-        year,
-        basicSalary: Number(basicSalary),
-        allowances: Number(allowances) || 0,
-        deductions: Number(deductions) || 0,
-        netSalary,
-        createdAt: new Date().toISOString(),
-      };
+      const response = await apiRequest('/payslips', {
+        method: 'POST',
+        body: JSON.stringify({ employeeId, month, year, basicSalary, allowances, deductions }),
+      });
 
-      onSuccess?.(newPayslip);
+      onSuccess?.({ ...response.data, employee });
       handleClose();
     } catch (err) {
       setError('Something went wrong. Please try again.');

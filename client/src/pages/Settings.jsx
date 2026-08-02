@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { User, Lock, Save } from 'lucide-react'
 import Loading from '../components/Loading';
-import { dummyProfileData } from '../assets/assets/assets';
 import ChangePasswordModal from '../components/settings/ChangePasswordModal';
+import toast from 'react-hot-toast';
+import { apiRequest, getSessionUser } from '../lib/api';
 
 const Settings = () => {
-  const isAdmin = false;
+  const isAdmin = getSessionUser()?.role === 'ADMIN';
 
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -21,11 +22,15 @@ const Settings = () => {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const fetchProfile = useCallback(() => {
-    setProfile(dummyProfileData)
-    setTimeout(() => {
+  const fetchProfile = useCallback(async () => {
+    try {
+      const data = await apiRequest('/profile');
+      setProfile(data);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   }, []);
 
   useEffect(() => {
@@ -52,9 +57,10 @@ const Settings = () => {
     e.preventDefault();
     setSaving(true);
     try {
-      // TODO: replace with real API call, e.g.
-      // await api.patch('/users/me', formData)
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      await apiRequest('/profile', {
+        method: 'PUT',
+        body: JSON.stringify({ bio: formData.bio }),
+      });
       setSaved(true);
     } finally {
       setSaving(false);

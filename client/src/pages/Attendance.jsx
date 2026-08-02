@@ -1,21 +1,28 @@
 import React from 'react'
 import {useState,useEffect,useCallback} from 'react'
-import { dummyAttendanceData } from '../assets/assets/assets/'
+import toast from 'react-hot-toast'
 import Loading from '../components/Loading'
 import CheckInButton from '../components/attendance/CheckInButton'
 import AttendanceStats from '../components/attendance/AttendanceStats'
 import AttendanceHistory from '../components/attendance/AttendanceHistory'
+import { apiRequest } from '../lib/api'
 const Attendance = () => {
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isDeleted, setIsDeleted] = useState(false);
 
   const fetchData =useCallback(async ()=>{
-    setHistory(dummyAttendanceData);
-    setTimeout(()=>{
+    setLoading(true);
+    try {
+      const data = await apiRequest('/attendance');
+      setHistory(data.data || []);
+      setIsDeleted(Boolean(data.employee?.isDeleted));
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
       setLoading(false);
-    }, 1000);
-  })
+    }
+  }, [])
 
   useEffect(()=>{
     fetchData();
@@ -26,7 +33,7 @@ const Attendance = () => {
  const today = new Date()
  today.setHours(0, 0, 0, 0);
  const todayRecord = history.find(record => {
-  new Date(record.date).toDateString() === today.toDateString()
+  return new Date(record.date).toDateString() === today.toDateString()
  });
 
   return (

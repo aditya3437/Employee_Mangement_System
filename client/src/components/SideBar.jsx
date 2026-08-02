@@ -12,7 +12,7 @@ import {
   X
 } from 'lucide-react'
 import { useLocation, NavLink } from 'react-router-dom'
-import { dummyProfileData } from '../assets/assets/assets/'
+import { apiRequest, clearAuthSession, getSessionUser } from '../lib/api'
 
 const SideBar = () => {
   const { pathname } = useLocation()
@@ -21,8 +21,20 @@ const SideBar = () => {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   useEffect(() => {
-    setUserName(dummyProfileData.firstName + ' ' + dummyProfileData.lastName || 'User')
-    setRole('' || 'EMPLOYEE')
+    const sessionUser = getSessionUser()
+    setRole(sessionUser?.role || 'EMPLOYEE')
+
+    const fetchProfile = async () => {
+      try {
+        const profile = await apiRequest('/profile')
+        const name = [profile.firstName, profile.lastName].filter(Boolean).join(' ')
+        setUserName(name || profile.email || 'User')
+      } catch {
+        setUserName(sessionUser?.email || 'User')
+      }
+    }
+
+    fetchProfile()
   }, [])
 
   useEffect(() => {
@@ -39,8 +51,7 @@ const SideBar = () => {
   ].filter(Boolean)
 
   const handleLogout = () => {
-    localStorage.removeItem('userName')
-    localStorage.removeItem('role')
+    clearAuthSession()
     window.location.href = '/login'
   }
 

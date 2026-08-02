@@ -1,7 +1,11 @@
+import { inngest } from "../inngest/index.js";
+import Attendence from "../model/Attendence.js";
+import Employee from "../model/Employee.js";
+
 export const checkInOut = async (req, res) => {
   try{
     const session=req.session;
-    const employee=await Employee.findOne({ userID: session.userId });
+    const employee=await Employee.findOne({ userId: session.userId });
 
     if (!employee) {
       return res.status(404).json({ error: "Employee not found" });
@@ -24,10 +28,17 @@ export const checkInOut = async (req, res) => {
         employeeId: employee._id,
         date: today,
         checkIn: now,
-        isLate: isLate ?"LATE" : "PRESENT",
+        status: isLate ?"LATE" : "PRESENT",
       });
-      return res.json({success:true,type:"CHECK_IN",data:attendance});
       await attendance.save();
+      await inngest.send({
+        name: "employee/check-out",
+        data:{
+          employeeId:employee._id,
+          attendanceId:attendance._id,
+        }
+      })
+      return res.json({success:true,type:"CHECK_IN",data:attendance});
     }
     else if(!existingAttendance.checkOut){
       const checkInTime = new Date(existingAttendance.checkIn).getTime();
@@ -61,7 +72,7 @@ export const checkInOut = async (req, res) => {
 export const getAttendance = async (req, res) => {
   try{
     const session=req.session;
-    const employee=await Employee.findOne({ userID: session.userId });
+    const employee=await Employee.findOne({ userId: session.userId });
 
     if (!employee) {
       return res.status(404).json({ error: "Employee not found" });

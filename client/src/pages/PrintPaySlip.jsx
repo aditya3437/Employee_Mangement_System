@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { PrinterIcon, ArrowLeftIcon } from 'lucide-react'
-import { dummyPayslipData } from '../assets/assets/assets'
 import Loading from '../components/Loading'
+import { apiRequest } from '../lib/api'
+import toast from 'react-hot-toast'
 
 const monthNames = [
   "January", "February", "March", "April", "May", "June",
@@ -18,10 +19,19 @@ const PrintPaySlip = () => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    setPaySlip(dummyPayslipData.find((slip) => slip._id === id))
-    setTimeout(() => {
-      setLoading(false)
-    }, 1000);
+    const fetchPaySlip = async () => {
+      setLoading(true)
+      try {
+        const response = await apiRequest(`/payslips/${id}`)
+        setPaySlip(response.data)
+      } catch (error) {
+        toast.error(error.message)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    fetchPaySlip()
   }, [id])
 
   if (loading) return <Loading />

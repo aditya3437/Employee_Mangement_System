@@ -1,17 +1,18 @@
 import { X } from 'lucide-react';
 import React, { useState } from 'react'
+import { apiRequest } from '../../lib/api';
 
 const LEAVE_TYPES = [
-  { value: 'SICK', label: 'Sick Leave' },
-  { value: 'CASUAL', label: 'Casual Leave' },
-  { value: 'ANNUAL', label: 'Annual Leave' },
+  { value: 'Sick', label: 'Sick Leave' },
+  { value: 'Casual', label: 'Casual Leave' },
+  { value: 'Annual', label: 'Annual Leave' },
 ];
 
 const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const [type, setType] = useState('SICK');
+  const [type, setType] = useState('Sick');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [reason, setReason] = useState('');
@@ -22,7 +23,7 @@ const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
   const minDate = tomorrow.toISOString().split('T')[0];
 
   const resetForm = () => {
-    setType('SICK');
+    setType('Sick');
     setStartDate('');
     setEndDate('');
     setReason('');
@@ -53,19 +54,12 @@ const ApplyLeaveModal = ({ open, onClose, onSuccess }) => {
 
     setLoading(true);
     try {
-      // TODO: replace with real API call, e.g.
-      // await api.post('/leaves', { type, startDate, endDate, reason })
-      const newLeave = {
-        _id: Date.now().toString(),
-        type,
-        startDate: new Date(startDate).toISOString(),
-        endDate: new Date(endDate).toISOString(),
-        reason: reason.trim(),
-        status: 'PENDING',
-        createdAt: new Date().toISOString(),
-      };
+      const response = await apiRequest('/leaves', {
+        method: 'POST',
+        body: JSON.stringify({ type, startDate, endDate, reason: reason.trim() }),
+      });
 
-      onSuccess?.(newLeave);
+      onSuccess?.(response.data);
       resetForm();
       onClose();
     } catch (err) {

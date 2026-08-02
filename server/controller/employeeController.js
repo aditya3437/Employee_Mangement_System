@@ -1,5 +1,6 @@
 import Employee from "../model/Employee.js";
-import User from "../model/user.js";
+import User from "../model/User.js";
+import bcrypt from "bcrypt";
 
 export const getEmployee = async (req, res) => {
   try {
@@ -8,7 +9,7 @@ export const getEmployee = async (req, res) => {
     if (department) where.department = department;
 
     const employees = await Employee.find(where)
-      .toSorted({ createdAt: -1 })
+      .sort({ createdAt: -1 })
       .populate("userId", "email role")
       .lean();
 
@@ -26,9 +27,9 @@ export const getEmployee = async (req, res) => {
 
 export const createEmployee = async (req, res) => {
   try {
-    const {firstName,lastName,email,phone,position,basicSalary,allownaces,deductions,joinDate,bio,role,password} = req.body;
+    const {firstName,lastName,email,phone,position,department,basicSalary,allownaces,deductions,joinDate,bio,role,password} = req.body;
 
-    if (!firstName || $lastName || $email || $password) {
+    if (!firstName || !lastName || !email || !password) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
@@ -66,9 +67,9 @@ export const updateEmployee = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const {firstName,lastName,email,phone,position,basicSalary,allownaces,deductions,joinDate,bio,role,password,employementStatus} = req.body;
+    const {firstName,lastName,email,phone,position,department,basicSalary,allownaces,deductions,bio,role,password,employementStatus} = req.body;
 
-    await Employee.findByIdAndUpdate(id,{
+    const employee = await Employee.findByIdAndUpdate(id,{
       firstName,
       lastName,
       email,
@@ -80,7 +81,7 @@ export const updateEmployee = async (req, res) => {
       deductions:Number(deductions) || 0,
       employementStatus:employementStatus || "ACTIVE",
       bio:bio || "",
-    });
+    },{new:true});
 
     if (!employee) {
       return res.status(404).json({ message: "Employee not found" });
@@ -102,7 +103,7 @@ export const deletedEmployee = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const employee = await Employee.findByIdAndDelete(id);
+    const employee = await Employee.findById(id);
 
     if (!employee) {
       return res.status(404).json({ message: "Employee not found" });

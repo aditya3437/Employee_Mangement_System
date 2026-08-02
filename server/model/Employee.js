@@ -1,9 +1,22 @@
 import mongoose from "mongoose";
+import { DEPARTMENTS } from "../constant/department.js";
 
 const employeeSchema=new mongoose.Schema({
-  email:{type:String,require:true,unique:true},
-  password:{type:String,require:true},
-  role:{type:String,enum:["ADMIN","EMPLOYEE"],default:"EMPLOYEE"},
+  userId:{type:mongoose.Schema.Types.ObjectId,ref:"User",required:true,unique:true},
+  firstName:{type:String,required:true},
+  lastName:{type:String,required:true},
+  email:{type:String,required:true},
+  phone:{type:String,required:true},
+  position:{type:String,required:true},
+  basicSalary:{type:Number,default:0},
+  allownaces:{type:Number,default:0},
+  deductions:{type:Number,default:0},
+  employementStatus:{type:String,enum:["ACTIVE","INACTIVE"],default:"ACTIVE"},
+  email:{type:String,required:true},
+  joinDate:{type:Date,required:true},
+  isDeleted:{type:Boolean,default:false},
+  bio: {type:String,default:""},
+  department:{type:String,enum:DEPARTMENTS}
 
 },{timestamps:true})
 

@@ -1,3 +1,4 @@
+import { inngest } from "../inngest/index.js";
 import Employee from "../model/Employee.js";
 import LeaveApplication from "../model/LeaveApplication.js";
 export const createLeave=async (req, res) => {
@@ -36,6 +37,10 @@ export const createLeave=async (req, res) => {
       reason,
       status:"Pending",
     })
+    await inngest.send({
+      name:"leave/pending",
+      data:{leaveApplicationId: leave._id,}
+    })
     return res.json({success:true,data:leave});
 
 
@@ -58,7 +63,7 @@ export const getLeaves=async (req, res) => {
         return {
           _id:leave._id,
           employeeId:leave.employeeId._id,
-          employeeName:leave.employeeId.name,
+          employeeName:[leave.employeeId.firstName, leave.employeeId.lastName].filter(Boolean).join(" "),
           type:leave.type,
           startDate:leave.startDate,
           endDate:leave.endDate,
@@ -85,7 +90,7 @@ export const getLeaves=async (req, res) => {
 
 export const updateLeaveStatus=async (req, res) => {
   try{
-    const status=req.body;
+    const {status}=req.body;
     if(!["Approved","Rejected","Pending"].includes(status)){
       return res.status(400).json({error:"Invalid status. Please provide a valid status."});
     }

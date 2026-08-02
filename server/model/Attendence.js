@@ -4,7 +4,7 @@ const attendenceSchema=new mongoose.Schema({
   employeeId:{type:mongoose.Schema.Types.ObjectId,required:true,ref:"Employee"},
   date:{type:Date,required:true},
   checkIn:{type:Date,required:true},
-  checkOut:{type:Date,required:true},
+  checkOut:{type:Date,default:null},
   status:{type:String,enum:["PRESENT","ABSENT","LATE"],default:"PRESENT"}, 
   workingHours:{type:Number,default:null},
   dayType:{type:String,enum:["Full Day","Three Quarter Day","Short Day","Half Day"],default:null},

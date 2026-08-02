@@ -20,7 +20,7 @@ const EmployeeDashboard = ({ data }) => {
     },
     {
       icon: DollarSignIcon,
-      value: data.latestPayslip ? `$${data.latestPayslip.netSalary?.toLocaleString()}` : "N/A",
+      value: data.latestPaySlip ? `$${data.latestPaySlip.netSalary?.toLocaleString()}` : "N/A",
       title: "Latest Payslip",
       subtitle: "Most Recent Payout"
     }
@@ -30,7 +30,7 @@ const EmployeeDashboard = ({ data }) => {
     <div className='animate-fade-in'>
       <div className='page-header mb-6'>
         <h1 className='text-xl font-semibold text-slate-900'>
-          Welcome, Admin!
+          Welcome, {emp?.firstName || 'Employee'}!
         </h1>
         <p className='text-sm text-slate-500 mt-0.5'>
           

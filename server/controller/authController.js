@@ -1,4 +1,6 @@
-import User from "../model/user.js";
+import User from "../model/User.js";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 export const login= async (req,res)=>{
   try{
@@ -40,7 +42,6 @@ export const login= async (req,res)=>{
   catch(error){
     console.error("Login error",error);
     return res.status(500).json({error:"Login Failed"})
-
   }
 }
 
@@ -55,7 +56,7 @@ export const changePassword = async(req,res)=>{
     if(!currentPassword || !newPassword){
       return res.status(400).json({error:"Both password are required"})
     }
-    const user=await User.findById(session)
+    const user=await User.findById(session.userId)
     if(!user) return res.status(404).json({error:"User not found"});
     const isValid = await bcrypt.compare(currentPassword,user.password);
     if(!isValid) return res.status(404).json({error:"Current password is incorrect"});
@@ -64,6 +65,6 @@ export const changePassword = async(req,res)=>{
     return res.json({success:true});
   }
   catch(error){
-
+    return res.status(500).json({error:"Failed to change password"})
   }
 }

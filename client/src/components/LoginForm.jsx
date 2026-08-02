@@ -1,10 +1,39 @@
 import React, { useState } from 'react'
 import LoginLeftForm from './LoginLeftForm'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Eye, EyeOff } from 'lucide-react'
+import toast from 'react-hot-toast'
+import { apiRequest, setAuthSession } from '../lib/api'
 
 const LoginForm = ({ role, title, subtitle }) => {
   const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
+
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+
+    setLoading(true)
+    try {
+      const data = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: formData.get('email'),
+          password: formData.get('password'),
+          role_type: role,
+        }),
+      })
+
+      setAuthSession(data)
+      toast.success('Signed in successfully')
+      navigate('/dashboard')
+    } catch (error) {
+      toast.error(error.message)
+    } finally {
+      setLoading(false)
+    }
+  }
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row">
@@ -26,7 +55,7 @@ const LoginForm = ({ role, title, subtitle }) => {
             <p className="text-slate-500 mt-1">{subtitle}</p>
           </div>
 
-          <form className="mt-8 space-y-5">
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
               <label htmlFor="email" className="block text-sm font-medium text-slate-700 mb-1.5">
                 Email address
@@ -67,9 +96,10 @@ const LoginForm = ({ role, title, subtitle }) => {
 
             <button
               type="submit"
+              disabled={loading}
               className="w-full py-2.5 px-4 rounded-lg text-sm font-medium text-white bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 shadow-sm hover:shadow-md transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
             >
-              Sign in
+              {loading ? 'Signing in...' : 'Sign in'}
             </button>
           </form>
         </div>

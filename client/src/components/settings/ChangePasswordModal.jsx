@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import React, { useState } from 'react'
+import { apiRequest } from '../../lib/api';
 
 const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
   const [loading, setLoading] = useState(false);
@@ -44,9 +45,10 @@ const ChangePasswordModal = ({ open, onClose, onSuccess }) => {
 
     setLoading(true);
     try {
-      // TODO: replace with real API call, e.g.
-      // await api.patch('/users/me/password', { currentPassword, newPassword })
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      await apiRequest('/auth/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
 
       onSuccess?.();
       resetForm();

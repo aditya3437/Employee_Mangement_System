@@ -5,8 +5,8 @@ import { protect,protectAdmin } from "../middleware/auth.js";
 const employeesRouter = Router();
 
 employeesRouter.get("/",protect,protectAdmin,getEmployee)
-employeesRouter.get("/",protect,protectAdmin,createEmployee)
-employeesRouter.get("/:id",protect,protectAdmin,updateEmployee)
-employeesRouter.get("/:id",protect,protectAdmin,deletedEmployee)
+employeesRouter.post("/",protect,protectAdmin,createEmployee)
+employeesRouter.put("/:id",protect,protectAdmin,updateEmployee)
+employeesRouter.delete("/:id",protect,protectAdmin,deletedEmployee)
 
 export default employeesRouter

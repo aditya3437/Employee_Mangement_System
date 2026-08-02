@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import Loading from '../components/Loading';
 import { PalmtreeIcon, PlusIcon, ThermometerIcon, UmbrellaIcon } from 'lucide-react';
-import { dummyLeaveData } from '../assets/assets/assets'
 import LeaveHistory from '../components/leave/LeaveHistory';
 import ApplyLeaveModal from '../components/leave/ApplyLeaveModal';
+import toast from 'react-hot-toast';
+import { apiRequest, getSessionUser } from '../lib/api';
 
 const Leave = () => {
   const [leaves, setLeave] = useState([]);
@@ -11,13 +12,19 @@ const Leave = () => {
   const [showModal, setShowModal] = useState(false);
   const [isDeleted, setIsDeleted] = useState(false);
 
-  const isAdmin = false;
+  const isAdmin = getSessionUser()?.role === 'ADMIN';
 
-  const fetchLeaves = useCallback(() => {
-    setLeave(dummyLeaveData)
-    setTimeout(() => {
+  const fetchLeaves = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await apiRequest('/leaves');
+      setLeave(response.data || []);
+      setIsDeleted(Boolean(response.employee?.isDeleted));
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   }, [])
 
   useEffect(() => {
@@ -25,9 +32,12 @@ const Leave = () => {
   }, [fetchLeaves]);
 
   const handleLeaveUpdate = async (id, status) => {
-    setLeave((prev) =>
-      prev.map((l) => (l._id === id ? { ...l, status } : l))
-    );
+    await apiRequest(`/leaves/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    });
+    setLeave((prev) => prev.map((l) => (l._id === id ? { ...l, status } : l)));
+    toast.success('Leave status updated');
   };
 
   const handleNewLeave = (newLeave) => {
@@ -37,10 +47,10 @@ const Leave = () => {
 
   if (loading) return <Loading />
 
-  const approvedLeaves = leaves.filter((l) => l.status === "APPROVED")
-  const sickCount = approvedLeaves.filter((l) => l.type === "SICK").length;
-  const casualCount = approvedLeaves.filter((l) => l.type === "CASUAL").length;
-  const annualCount = approvedLeaves.filter((l) => l.type === "ANNUAL").length;
+  const approvedLeaves = leaves.filter((l) => l.status === "Approved")
+  const sickCount = approvedLeaves.filter((l) => l.type === "Sick").length;
+  const casualCount = approvedLeaves.filter((l) => l.type === "Casual").length;
+  const annualCount = approvedLeaves.filter((l) => l.type === "Annual").length;
 
   const leaveStats = [
     { label: "Sick Leave", value: sickCount, icon: ThermometerIcon },

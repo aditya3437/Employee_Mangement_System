@@ -2,6 +2,7 @@ import { DEPARTMENTS } from "../constant/department.js";
 import Employee from "../model/Employee.js";
 import Attendence from "../model/Attendence.js";
 import LeaveApplication from "../model/LeaveApplication.js";
+import PaySlip from "../model/PaySlip.js";
 
 export const getDashboard = async (req, res) => {
   try{

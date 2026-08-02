@@ -1,6 +1,7 @@
 import React, { useCallback, useState, useEffect, useMemo } from 'react'
 import { Search, Plus } from 'lucide-react'
-import { dummyEmployeeData } from '../assets/assets/assets/'
+import toast from 'react-hot-toast'
+import { apiRequest } from '../lib/api'
 
 const Employees = () => {
   const [employees, setEmployees] = useState([]);
@@ -11,10 +12,14 @@ const Employees = () => {
 
   const fetchEmployees = useCallback(async () => {
     setLoading(true);
-    setEmployees(dummyEmployeeData);
-    setTimeout(() => {
+    try {
+      const data = await apiRequest('/employees');
+      setEmployees(data);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   }, [])
 
   useEffect(() => {

@@ -1,3 +1,5 @@
+import jwt from "jsonwebtoken";
+
 export const protect = (req,res,next)=>{
   try{
     const authHeader = req.headers.authorization;
@@ -23,4 +25,5 @@ export const protectAdmin=(req,res,next)=>{
     return res.status(403).json({error:"Admin access required"})
   }
 
+  next()
 }

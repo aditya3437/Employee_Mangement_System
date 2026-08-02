@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from 'react'
-import { PlusIcon } from 'lucide-react';
 import Loading from '../components/Loading';
-import { dummyEmployeeData, dummyPayslipData } from '../assets/assets/assets'
 import PaySlipHistory from '../components/payslip/PaySlipHistory';
 import GenratedPaySlip from '../components/payslip/GenratedPaySlip';
+import toast from 'react-hot-toast';
+import { apiRequest, getSessionUser } from '../lib/api';
 
 const Payslip = () => {
   const [payslips, setPayslips] = useState([]);
@@ -11,13 +11,18 @@ const Payslip = () => {
   const [loading, setLoading] = useState(true);
   const [isDeleted, setIsDeleted] = useState(false);
 
-  const isAdmin = true;
+  const isAdmin = getSessionUser()?.role === 'ADMIN';
 
-  const fetchPayslips = useCallback(() => {
-    setPayslips(dummyPayslipData)
-    setTimeout(() => {
+  const fetchPayslips = useCallback(async () => {
+    setLoading(true);
+    try {
+      const response = await apiRequest('/payslips');
+      setPayslips(response.data || []);
+    } catch (error) {
+      toast.error(error.message);
+    } finally {
       setLoading(false);
-    }, 1000);
+    }
   }, []);
 
   useEffect(() => {
@@ -25,7 +30,17 @@ const Payslip = () => {
   }, [fetchPayslips]);
 
   useEffect(() => {
-    if (isAdmin) setEmployee(dummyEmployeeData)
+    const fetchEmployees = async () => {
+      if (!isAdmin) return;
+      try {
+        const data = await apiRequest('/employees');
+        setEmployee(data);
+      } catch (error) {
+        toast.error(error.message);
+      }
+    };
+
+    fetchEmployees();
   }, [isAdmin]);
 
   const handleNewPayslip = (newPayslip) => {
